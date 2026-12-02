@@ -3,6 +3,15 @@
   "version": "2.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "clasp:login": "clasp login",
+    "clasp:status": "clasp show-file-status",
+    "clasp:push": "npm test && clasp push",
+    "clasp:deployments": "clasp list-deployments",
+    "clasp:versions": "clasp list-versions",
+    "clasp:deploy": "node scripts/redeploy.cjs"
+  },
+  "devDependencies": {
+    "@google/clasp": "3.4.1"
   }
 }

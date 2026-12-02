@@ -48,3 +48,28 @@ Set SPREADSHEET_ID and TIMEZONE in your existing project's script properties bef
 ## Development
 
 Run `npm test` with Node.js 22+. Tests use local mocks and do not contact Google. Keep real data, deployment identifiers and secrets out of Git. See the repository license.
+
+## Local deployment with clasp (optional)
+
+Use Node.js 22+ and enable the Apps Script API at https://script.google.com/home/usersettings.
+
+```sh
+git clone https://github.com/magshi/croissant-siri-logger.git
+cd croissant-siri-logger
+npm install
+cp .clasp.example.json .clasp.json
+npm run clasp:login
+```
+
+In your existing standalone Apps Script project, open Project Settings and copy the Script ID into .clasp.json (not the spreadsheet or deployment ID). Back up the remote code and manifest before pushing: clasp push replaces project files. Set SPREADSHEET_ID and TIMEZONE in Script Properties and preserve API_TOKEN. Compare the manifest with your existing manifest and preserve project-specific settings, including timezone and OAuth scopes.
+
+```sh
+npm run clasp:status
+npm run clasp:deployments
+npm run clasp:push
+npm run clasp:deploy -- EXISTING_DEPLOYMENT_ID
+```
+
+Before pushing, check that only Code.gs and appsscript.json are listed. Before deploying, verify that the deployment ID belongs to your existing web app. Both push and redeploy run unit tests first. Push updates the project source; redeploy creates a version and updates the existing deployment, preserving its URL. Do not run the deploy command until push succeeds. Verify Last Insulin or Last Glucose after deployment. No automatic production deployment is configured.
+
+Keep .clasp.json and Google credentials out of Git. See [clasp documentation](https://github.com/google/clasp) for authentication troubleshooting. To roll back, select the prior version in Apps Script's Manage deployments screen.
