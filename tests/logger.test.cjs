@@ -51,3 +51,34 @@ test('skip and occupied-dose descriptions are clear',()=>{
   assert.equal(run('describeInsulin("SKIP","")'),'marked as skipped');
   assert.equal(run('describeInsulin("1.25","7:00 AM")'),'1.25 units at 7:00 AM');
 });
+
+test('remarks reject empty, non-text and oversized input',()=>{
+  const run=context();
+  assert.equal(run('remarkText("  Ate breakfast  ")'),'Ate breakfast');
+  for(const input of ['null','123','""','"   "',' "x".repeat(2001) ']) assert.throws(()=>run('remarkText('+input+')'));
+});
+test('remarks append with timestamp and preserve existing text',()=>{
+  const ctx=vm.createContext({
+    PropertiesService:{getScriptProperties:()=>({getProperty:()=>null})},
+    Utilities:{formatDate:()=> '4:15 PM'},
+    SpreadsheetApp:{flush:()=>{}},
+    ContentService:{MimeType:{JSON:'json'},createTextOutput:body=>({setMimeType:()=>JSON.parse(body)})}
+  });
+  vm.runInContext(source,ctx);
+  let stored='Breakfast eaten';
+  ctx.row={number:7,sheet:{getRange:(r,c)=>{
+    assert.equal(r,7); assert.equal(c,31);
+    return {getFormula:()=>'',getValue:()=>stored,setValue:v=>{stored=v;}};
+  }}};
+  const result=vm.runInContext('appendRemark(row,"Ate dinner",new Date())',ctx);
+  assert.equal(result.success,true);
+  assert.equal(stored,'Breakfast eaten\n4:15 PM: Ate dinner');
+  vm.runInContext('appendRemark(row,"=1+1",new Date())',ctx);
+  assert.equal(stored,'Breakfast eaten\n4:15 PM: Ate dinner\n4:15 PM: =1+1');
+});
+test('remarks refuse to overwrite formula cells',()=>{
+  const ctx=vm.createContext({});
+  vm.runInContext(source,ctx);
+  ctx.row={number:7,sheet:{getRange:()=>({getFormula:()=> '=A1',setValue:()=>assert.fail('must not write')})}};
+  assert.throws(()=>vm.runInContext('appendRemark(row,"note",new Date())',ctx),/formula/);
+});
