@@ -43,6 +43,7 @@ function doPost(e) {
     if (action === 'last_insulin') return lastInsulin(ss, now);
     if (action === 'last_glucose') return lastGlucose(ss, now);
     if (action === 'mid_cycle') return midCycle(ss, now, p, secret);
+    if (action === 'remarks') return appendRemark(findRow(ss, today), p.value, now);
     if (!['am_preshot','pm_preshot','am_insulin','pm_insulin','am_skip','pm_skip'].includes(action)) fail('Unknown action.');
     const row = findRow(ss, today);
     const cycle = action.startsWith('am_') ? 'am' : 'pm';
@@ -341,4 +342,27 @@ function midCycle(ss, now, p, secret) {
   if (!commit) return reply(true, `The reading is ${value}, ${elapsed} after the ${cycleName(t.cycle).toLowerCase()} shot${t.row.date!==day(now)?' yesterday':''}. Save to ${label}?`, {measured_at:stamp,confirmation:sig});
   const note=`Siri reading: ${Utilities.formatDate(measured,timezone(),'yyyy-MM-dd h:mm a')} local time; ${elapsed} after recorded injection (${t.shot.clock}, ${t.row.date}). Rounded to +${t.hour}.`;
   return writeGlucose(t.row,t.col,value,label,measured,'mid_cycle',note);
+}
+
+// Remarks are ordinary cell text, not Google Sheets cell notes.
+function remarkText(value) {
+  if (typeof value !== 'string') fail('Please dictate a text remark.');
+  const text = value.trim();
+  if (!text || text.length > 2000) fail('Remark must contain 1 to 2000 characters.');
+  return text;
+}
+function appendRemark(row, value, now) {
+  const text = remarkText(value);
+  const cell = row.sheet.getRange(row.number, 31);
+  if (cell.getFormula()) fail('The remarks cell contains a formula. Add your remark manually.');
+  const existing = String(cell.getValue());
+  const line = Utilities.formatDate(now, timezone(), 'h:mm a') + ': ' + text;
+  // The time prefix prevents dictated text from becoming a formula. Protect
+  // existing literal text starting with '=' when rewriting the combined cell.
+  const combined = existing ? existing + '\n' + line : line;
+  if (combined.length > 50000) fail('The remarks cell is full. Add your remark manually.');
+  cell.setValue(combined.startsWith('=') ? "'" + combined : combined);
+  SpreadsheetApp.flush();
+  if (String(cell.getValue()) !== combined) fail('Could not verify the saved remark. Check the spreadsheet before retrying.');
+  return reply(true, 'Remark saved for today.');
 }
