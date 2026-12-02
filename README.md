@@ -33,6 +33,11 @@ Create a shortcut with Get Contents of URL (POST, JSON body), Get Dictionary Val
 
 For insulin, save the numeric input as a Dose variable, ask for verbal confirmation of that exact dose, and only send the request if the answer is Yes. Log immediately AFTER administration; current time is recorded, not the actual injection time if entered later. Do not use fake doses in a live sheet. Read-only commands need no value field.
 
+
+### Add Remark
+
+Create a shortcut named `Add Remark` (or `Croissant Remark`). Ask for Input with type Text and prompt `What would you like to record?`. Use Get Contents of URL with POST and JSON fields `token`, `action` = `remarks`, and `value` = the dictated text. Extract `message` and speak it as in the other shortcuts. Optionally confirm the dictated text before sending. Existing remarks are preserved; each new remark is appended on a new line with the current local time. Remarks go in column AE of today's row. Blank remarks, remarks over 2,000 characters, formula cells and missing date rows are rejected. If a request times out, check the sheet before retrying to avoid duplicate remarks.
+
 ### Mid Cycle
 
 Ask for the glucose number, then POST token, action=mid_cycle, stage=preview and value. If success is true, speak the returned message and ask for explicit verbal confirmation. On Yes, POST the same token, action and value, stage=commit, and the measured_at and confirmation fields from the preview response. Speak the returned message. Otherwise cancel without a write. Confirmations expire after five minutes. The closest +1 through +11 bucket is selected from the last recorded shot, including overnight cycles; the exact logging timestamp is stored in a note.
