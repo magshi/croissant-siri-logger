@@ -48,3 +48,7 @@ Set SPREADSHEET_ID and TIMEZONE in your existing project's script properties bef
 ## Development
 
 Run `npm test` with Node.js 22+. Tests use local mocks and do not contact Google. Keep real data, deployment identifiers and secrets out of Git. See the repository license.
+
+## Optional shared API shortcut
+
+See [shared API setup](shortcuts/shared-api.md) to centralize endpoint and token configuration. Existing shortcuts remain supported.
