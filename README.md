@@ -12,7 +12,7 @@ Annual tabs named by year (for example, 2026), headers in row 6, dates starting 
 
 1. Create a standalone project at https://script.google.com/ using your own Google account with editor access to the sheet.
 2. Copy Code.gs into the editor. In Project Settings, add script properties SPREADSHEET_ID (the ID between /d/ and /edit in your sheet URL) and TIMEZONE (an IANA timezone, e.g. America/Los_Angeles). The default timezone is Pacific; set the sheet and project timezone to match.
-3. Run setup from the editor, authorize access, and copy the generated API token from the execution log. Keep it private. Existing tokens are preserved.
+3. For a new installation, generate a cryptographically random token locally (on macOS or Linux, run `openssl rand -hex 32`). Add it as `API_TOKEN` in Project Settings > Script Properties. Keep it private. For an existing installation, leave your current token unchanged. Authorize Google spreadsheet access when prompted during deployment.
 4. Deploy > New deployment > Web app. Execute as Me; access Anyone. The endpoint is publicly reachable, but every API action requires the private token. Do not publish the token or deployment URL.
 5. Copy the /exec URL. Keep the spreadsheet private or restricted to your intended collaborators.
 

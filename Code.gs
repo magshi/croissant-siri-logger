@@ -14,17 +14,6 @@ const HEADER = 6;
 const FIRST = 7;
 const CYCLES = { am: { bg: 2, dose: 3, time: 4 }, pm: { bg: 16, dose: 17, time: 18 } };
 
-// Run once from the editor, then copy the token from Execution log.
-function setup() {
-  const props = PropertiesService.getScriptProperties();
-  let token = props.getProperty('API_TOKEN');
-  if (!token) {
-    token = Utilities.getUuid() + Utilities.getUuid();
-    props.setProperty('API_TOKEN', token);
-  }
-  console.log(token);
-}
-
 function doPost(e) {
   let lock;
   try {
